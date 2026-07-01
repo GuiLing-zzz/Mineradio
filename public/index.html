@@ -9348,8 +9348,8 @@ function updateStageLyrics3D(dt) {
     var uTargetY = -(k * 0.5);
     var uTargetScale = 0.72;
     var uTargetOpacity = 0.5 * Math.pow(0.6, k - 1);
-    um.position.y += (uTargetY - um.position.y) * 0.035;
-    um.scale.setScalar(um.scale.x + (uTargetScale - um.scale.x) * 0.035);
+    um.position.y += (uTargetY - um.position.y) * 0.020;
+    um.scale.setScalar(um.scale.x + (uTargetScale - um.scale.x) * 0.020);
     var ud = um.userData.lyric;
     if (ud && ud.textMat && ud.textMat.uniforms) {
       var uCur = ud.textMat.uniforms.uOpacity.value;
