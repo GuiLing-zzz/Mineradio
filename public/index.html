@@ -8965,14 +8965,10 @@ function rebuildUpcomingMeshes() {
     if (idx >= total) break;
     var mesh = buildLyricMesh(lyricsLines[idx].text);
     mesh.userData.upcomingIndex = k;
-    var targetOpacity = 0.5 * Math.pow(0.6, k - 1);
     var targetY = -(k * 0.5);
     var targetScale = 0.72;
     mesh.position.y = targetY;
     mesh.scale.setScalar(targetScale);
-    if (mesh.userData.lyric && mesh.userData.lyric.textMat && mesh.userData.lyric.textMat.uniforms) {
-      mesh.userData.lyric.textMat.uniforms.uOpacity.value = targetOpacity;
-    }
     if (mesh.userData.lyric) {
       if (mesh.userData.lyric.readabilityMat) mesh.userData.lyric.readabilityMat.opacity = 0;
       if (mesh.userData.lyric.glowMat) mesh.userData.lyric.glowMat.opacity = 0;
@@ -9015,14 +9011,30 @@ function showStageLine(text, redrawOnly) {
   }
   stageLyrics.group.add(mesh);
   stageLyrics.current = mesh;
-  var remaining = stageLyrics.upcoming;
-  stageLyrics.upcoming = [];
-  for (var ri = 0; ri < remaining.length; ri++) {
-    var rm = remaining[ri];
-    if (stageLyrics.group) stageLyrics.group.remove(rm);
-    disposeLyricMesh(rm);
+  for (var ri = 0; ri < stageLyrics.upcoming.length; ri++) {
+    stageLyrics.upcoming[ri].userData.upcomingIndex = ri + 1;
   }
-  rebuildUpcomingMeshes();
+  var n = fx.lyricPreviewLines || 0;
+  var total = lyricsLines ? lyricsLines.length : 0;
+  var lastIdx = stageLyrics.currentIdx + n;
+  if (n > 0 && stageLyrics.currentIdx >= 0 && lastIdx < total && stageLyrics.upcoming.length < n) {
+    var newMesh = buildLyricMesh(lyricsLines[lastIdx].text);
+    newMesh.userData.upcomingIndex = n;
+    newMesh.position.y = -(n * 0.5) - 0.3;
+    newMesh.scale.setScalar(0.72);
+    if (newMesh.userData.lyric) {
+      if (newMesh.userData.lyric.textMat && newMesh.userData.lyric.textMat.uniforms) {
+        newMesh.userData.lyric.textMat.uniforms.uOpacity.value = 0;
+      }
+      if (newMesh.userData.lyric.readabilityMat) newMesh.userData.lyric.readabilityMat.opacity = 0;
+      if (newMesh.userData.lyric.glowMat) newMesh.userData.lyric.glowMat.opacity = 0;
+      if (newMesh.userData.lyric.sunMat) newMesh.userData.lyric.sunMat.opacity = 0;
+      if (newMesh.userData.lyric.sparkMat) newMesh.userData.lyric.sparkMat.uniforms.uOpacity.value = 0;
+      if (newMesh.userData.lyric.sparks) newMesh.userData.lyric.sparks.visible = false;
+    }
+    stageLyrics.group.add(newMesh);
+    stageLyrics.upcoming.push(newMesh);
+  }
 }
 
 function refreshCurrentLyricStyle() {
@@ -9336,12 +9348,12 @@ function updateStageLyrics3D(dt) {
     var uTargetY = -(k * 0.5);
     var uTargetScale = 0.72;
     var uTargetOpacity = 0.5 * Math.pow(0.6, k - 1);
-    um.position.y += (uTargetY - um.position.y) * 0.10;
-    um.scale.setScalar(um.scale.x + (uTargetScale - um.scale.x) * 0.10);
+    um.position.y += (uTargetY - um.position.y) * 0.035;
+    um.scale.setScalar(um.scale.x + (uTargetScale - um.scale.x) * 0.035);
     var ud = um.userData.lyric;
     if (ud && ud.textMat && ud.textMat.uniforms) {
       var uCur = ud.textMat.uniforms.uOpacity.value;
-      ud.textMat.uniforms.uOpacity.value = uCur + (uTargetOpacity - uCur) * 0.12;
+      ud.textMat.uniforms.uOpacity.value = uCur + (uTargetOpacity - uCur) * 0.045;
     }
   }
 }
