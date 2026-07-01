@@ -8947,6 +8947,33 @@ function updateLyricMeshProgress(mesh, progress) {
   mesh.userData.lastLyricProgress = progress;
 }
 
+function disposeUpcomingMeshes() {
+  for (var i = 0; i < stageLyrics.upcoming.length; i++) {
+    var m = stageLyrics.upcoming[i];
+    if (stageLyrics.group) stageLyrics.group.remove(m);
+    disposeLyricMesh(m);
+  }
+  stageLyrics.upcoming = [];
+}
+function rebuildUpcomingMeshes() {
+  disposeUpcomingMeshes();
+  var n = fx.lyricPreviewLines || 0;
+  if (n <= 0 || !stageLyrics.group || stageLyrics.currentIdx < 0) return;
+  var total = lyricsLines ? lyricsLines.length : 0;
+  for (var k = 1; k <= n; k++) {
+    var idx = stageLyrics.currentIdx + k;
+    if (idx >= total) break;
+    var mesh = buildLyricMesh(lyricsLines[idx].text);
+    var opacity = 0.6 * Math.pow(0.55, k - 1);
+    mesh.position.y = -(k * 0.42);
+    if (mesh.userData.textMat && mesh.userData.textMat.uniforms) {
+      mesh.userData.textMat.uniforms.uOpacity.value = opacity;
+    }
+    stageLyrics.group.add(mesh);
+    stageLyrics.upcoming.push(mesh);
+  }
+}
+
 function showStageLine(text, redrawOnly) {
   createLyricsParticles();
   if (!stageLyrics.group) return;
