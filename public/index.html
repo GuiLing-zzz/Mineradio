@@ -8990,6 +8990,7 @@ function showStageLine(text, redrawOnly) {
   var mesh = buildLyricMesh(text);
   stageLyrics.group.add(mesh);
   stageLyrics.current = mesh;
+  rebuildUpcomingMeshes();
 }
 
 function refreshCurrentLyricStyle() {
@@ -9363,6 +9364,7 @@ function tickLyricsParticles() {
     return;
   }
   if (newIdx !== stageLyrics.currentIdx) {
+    disposeUpcomingMeshes();
     stageLyrics.currentIdx = newIdx;
     showStageLine(lyricsLines[newIdx].text || '');
   }
