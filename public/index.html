@@ -8966,8 +8966,8 @@ function rebuildUpcomingMeshes() {
     var mesh = buildLyricMesh(lyricsLines[idx].text);
     var opacity = 0.6 * Math.pow(0.55, k - 1);
     mesh.position.y = -(k * 0.42);
-    if (mesh.userData.textMat && mesh.userData.textMat.uniforms) {
-      mesh.userData.textMat.uniforms.uOpacity.value = opacity;
+    if (mesh.userData.lyric && mesh.userData.lyric.textMat && mesh.userData.lyric.textMat.uniforms) {
+      mesh.userData.lyric.textMat.uniforms.uOpacity.value = opacity;
     }
     stageLyrics.group.add(mesh);
     stageLyrics.upcoming.push(mesh);
