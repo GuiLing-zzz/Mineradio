@@ -8964,10 +8964,21 @@ function rebuildUpcomingMeshes() {
     var idx = stageLyrics.currentIdx + k;
     if (idx >= total) break;
     var mesh = buildLyricMesh(lyricsLines[idx].text);
-    var opacity = 0.6 * Math.pow(0.55, k - 1);
-    mesh.position.y = -(k * 0.42);
+    mesh.userData.upcomingIndex = k;
+    var targetOpacity = 0.5 * Math.pow(0.6, k - 1);
+    var targetY = -(k * 0.5);
+    var targetScale = 0.72;
+    mesh.position.y = targetY;
+    mesh.scale.setScalar(targetScale);
     if (mesh.userData.lyric && mesh.userData.lyric.textMat && mesh.userData.lyric.textMat.uniforms) {
-      mesh.userData.lyric.textMat.uniforms.uOpacity.value = opacity;
+      mesh.userData.lyric.textMat.uniforms.uOpacity.value = targetOpacity;
+    }
+    if (mesh.userData.lyric) {
+      if (mesh.userData.lyric.readabilityMat) mesh.userData.lyric.readabilityMat.opacity = 0;
+      if (mesh.userData.lyric.glowMat) mesh.userData.lyric.glowMat.opacity = 0;
+      if (mesh.userData.lyric.sunMat) mesh.userData.lyric.sunMat.opacity = 0;
+      if (mesh.userData.lyric.sparkMat) mesh.userData.lyric.sparkMat.uniforms.uOpacity.value = 0;
+      if (mesh.userData.lyric.sparks) mesh.userData.lyric.sparks.visible = false;
     }
     stageLyrics.group.add(mesh);
     stageLyrics.upcoming.push(mesh);
@@ -8987,9 +8998,30 @@ function showStageLine(text, redrawOnly) {
     stageLyrics.outgoing.push(stageLyrics.current);
   }
   stageLyrics.currentText = text;
-  var mesh = buildLyricMesh(text);
+  var mesh;
+  if (stageLyrics.upcoming.length > 0 && stageLyrics.upcoming[0].userData.upcomingIndex === 1) {
+    mesh = stageLyrics.upcoming.shift();
+    if (stageLyrics.group) stageLyrics.group.remove(mesh);
+    mesh.userData.age = 0;
+    mesh.userData.state = 'in';
+    delete mesh.userData.upcomingIndex;
+    if (mesh.userData.lyric) {
+      if (mesh.userData.lyric.readabilityMat) mesh.userData.lyric.readabilityMat.opacity = 0;
+      if (mesh.userData.lyric.glowMat) mesh.userData.lyric.glowMat.opacity = 0;
+      if (mesh.userData.lyric.sunMat) mesh.userData.lyric.sunMat.opacity = 0;
+    }
+  } else {
+    mesh = buildLyricMesh(text);
+  }
   stageLyrics.group.add(mesh);
   stageLyrics.current = mesh;
+  var remaining = stageLyrics.upcoming;
+  stageLyrics.upcoming = [];
+  for (var ri = 0; ri < remaining.length; ri++) {
+    var rm = remaining[ri];
+    if (stageLyrics.group) stageLyrics.group.remove(rm);
+    disposeLyricMesh(rm);
+  }
   rebuildUpcomingMeshes();
 }
 
@@ -9298,7 +9330,20 @@ function updateStageLyrics3D(dt) {
       stageLyrics.outgoing.splice(i, 1);
     }
   }
-}
+  for (var ui = 0; ui < stageLyrics.upcoming.length; ui++) {
+    var um = stageLyrics.upcoming[ui];
+    var k = ui + 1;
+    var uTargetY = -(k * 0.5);
+    var uTargetScale = 0.72;
+    var uTargetOpacity = 0.5 * Math.pow(0.6, k - 1);
+    um.position.y += (uTargetY - um.position.y) * 0.10;
+    um.scale.setScalar(um.scale.x + (uTargetScale - um.scale.x) * 0.10);
+    var ud = um.userData.lyric;
+    if (ud && ud.textMat && ud.textMat.uniforms) {
+      var uCur = ud.textMat.uniforms.uOpacity.value;
+      ud.textMat.uniforms.uOpacity.value = uCur + (uTargetOpacity - uCur) * 0.12;
+    }
+  }
 
 function getLyricLineProgress(line, nextLine, now) {
   if (!line) return 0;
@@ -9364,7 +9409,6 @@ function tickLyricsParticles() {
     return;
   }
   if (newIdx !== stageLyrics.currentIdx) {
-    disposeUpcomingMeshes();
     stageLyrics.currentIdx = newIdx;
     showStageLine(lyricsLines[newIdx].text || '');
   }
