@@ -2137,6 +2137,7 @@ html.control-glass-svg-ok #visual-guide-btn:hover{
       <div class="fx-slider"><label>景深位置</label><input id="fx-lyricz" type="range" min="-1.6" max="1.6" step="0.01"><output></output></div>
       <div class="fx-slider"><label>上下角度</label><input id="fx-lyrictiltx" type="range" min="-42" max="42" step="1"><output></output></div>
       <div class="fx-slider"><label>左右角度</label><input id="fx-lyrictilty" type="range" min="-42" max="42" step="1"><output></output></div>
+      <div class="fx-slider"><label>预览行数</label><input id="fx-lyric-preview" type="range" min="0" max="5" step="1" value="2" oninput="setLyricPreview(this.value)"><output></output></div>
     </div>
   </div>
 
@@ -21119,6 +21120,11 @@ function setLyricFont(key) {
   pushDesktopLyricsState(true);
   showToast('歌词字体已切换');
 }
+function setLyricPreview(n) {
+  fx.lyricPreviewLines = parseInt(n, 10);
+  saveLyricLayout();
+  rebuildUpcomingMeshes();
+}
 function setLyricGlowLinked(linked, openPicker) {
   fx.lyricGlowLinked = linked !== false;
   if (!fx.lyricGlowLinked) fx.lyricGlowColor = normalizeHexColor(fx.lyricGlowColor || fx.lyricHighlightColor || '#9db8cf');
@@ -21470,6 +21476,7 @@ function updateFxInputs() {
   setRange('fx-lyricz', fx.lyricOffsetZ);
   setRange('fx-lyrictiltx', fx.lyricTiltX);
   setRange('fx-lyrictilty', fx.lyricTiltY);
+  setRange('fx-lyric-preview', fx.lyricPreviewLines);
   setRange('fx-point', fx.point);
   setRange('fx-speed', fx.speed);
   setRange('fx-twist', fx.twist);
